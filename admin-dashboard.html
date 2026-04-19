@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SafeTransfer Admin | Command Center</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    
+    :root {
+      --dash-bg: #09090b;
+      --dash-card: #18181b;
+      --dash-border: #27272a;
+      --dash-text: #fafafa;
+      --dash-muted: #a1a1aa;
+      --dash-accent: #f59e0b;
+      --dash-success: #10b981;
+      --dash-danger: #ef4444;
+      --dash-info: #3b82f6;
+      --dash-purple: #8b5cf6;
+      --dash-teal: #14b8a6;
+    }
+    
+    body { background-color: var(--dash-bg) !important; color: var(--dash-text) !important; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--dash-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--dash-border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--dash-muted); }
+
+    /* Navbar */
+    .admin-navbar { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; border-bottom: 1px solid var(--dash-border); background: var(--dash-bg); }
+    
+    .admin-logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px; color: var(--dash-text); text-decoration: none; display: flex; align-items: baseline; gap: 8px; flex: 1; }
+    .admin-logo .brand span { color: var(--dash-success); }
+    .admin-logo .admin-tag { color: var(--dash-accent); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; background: rgba(245, 158, 11, 0.1); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.2); }
+    
+    .admin-nav-links { display: flex; justify-content: center; gap: 0.25rem; flex: 3; }
+    .top-nav-item { padding: 0.5rem 1rem; border-radius: 6px; color: var(--dash-muted); font-weight: 500; font-size: 0.85rem; cursor: pointer; transition: all 0.2s ease; border: 1px solid transparent; }
+    .top-nav-item:hover { color: var(--dash-text); background: rgba(255,255,255,0.03); }
+    .top-nav-item.active { color: var(--dash-accent); background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.2); font-weight: 600; }
+
+    .admin-nav-actions { display: flex; align-items: center; justify-content: flex-end; gap: 1.5rem; flex: 1; }
+    .badge-admin { background: rgba(245, 158, 11, 0.1); color: var(--dash-accent); padding: 4px 12px; border-radius: 4px; border: 1px solid rgba(245, 158, 11, 0.2); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+    .admin-logout { color: var(--dash-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+    .admin-logout:hover { color: var(--dash-danger); }
+
+    .admin-container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    .dash-title { font-size: 1.5rem; margin-top: 0; margin-bottom: 2rem; font-weight: 600; letter-spacing: -0.5px; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+    .dash-card { background: var(--dash-card) !important; border: 1px solid var(--dash-border) !important; border-radius: 8px; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    .kpi-card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .kpi-header { color: var(--dash-muted); font-size: 0.85rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; width: 100%; text-align: center; }
+    .kpi-value { font-size: 2rem; font-weight: 600; margin: 0 0 0.5rem 0; color: var(--dash-text); letter-spacing: -1px; text-align: center; width: 100%; }
+    .kpi-subtext { font-size: 0.85rem; color: var(--dash-muted); margin: 0; text-align: center; width: 100%; }
+
+    .content-grid { display: grid; grid-template-columns: 3fr 1fr; gap: 1.5rem; }
+    @media (max-width: 900px) { .content-grid { grid-template-columns: 1fr; } }
+
+    .card-title { font-size: 1.1rem; font-weight: 600; margin: 0 0 0.25rem 0; color: var(--dash-text) !important; border: none !important; }
+    .card-desc { font-size: 0.85rem; color: var(--dash-muted); margin: 0 0 1.5rem 0; }
+
+    /* Admin Tables */
+    .admin-table-container { overflow-x: auto; }
+    table.admin-table { width: 100%; border-collapse: collapse; text-align: left; background: transparent !important; }
+    table.admin-table th { padding: 1rem 1rem 1rem 0; border-bottom: 1px solid var(--dash-border) !important; background-color: transparent !important; color: var(--dash-muted) !important; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    table.admin-table td { padding: 1.2rem 1rem 1.2rem 0; border-bottom: 1px solid var(--dash-border) !important; background-color: transparent !important; color: var(--dash-text) !important; font-size: 0.9rem; vertical-align: middle; }
+    table.admin-table tr:last-child td { border-bottom: none !important; }
+    table.admin-table tr:hover td { background: rgba(255,255,255,0.02) !important; }
+
+    /* Action Buttons */
+    .btn-resolve { background: rgba(16, 185, 129, 0.15); color: var(--dash-success); border: 1px solid rgba(16, 185, 129, 0.3); padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: all 0.2s; }
+    .btn-resolve:hover { background: var(--dash-success); color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--dash-danger); border: 1px solid rgba(239, 68, 68, 0.3); padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: all 0.2s; }
+    .btn-danger:hover { background: var(--dash-danger); color: #fff; }
+    .btn-outline-admin { background: transparent; border: 1px solid var(--dash-border); color: var(--dash-text); padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: 0.2s; }
+    .btn-outline-admin:hover { background: rgba(255,255,255,0.05); }
+    
+    .btn-view-orange { background: rgba(245, 158, 11, 0.15); color: var(--dash-accent); border: 1px solid rgba(245, 158, 11, 0.3); padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: all 0.2s; }
+    .btn-view-orange:hover { background: var(--dash-accent); color: #000; }
+    
+    .btn-refund-blue { background: rgba(59, 130, 246, 0.15); color: var(--dash-info); border: 1px solid rgba(59, 130, 246, 0.3); padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: all 0.2s; }
+    .btn-refund-blue:hover { background: var(--dash-info); color: #fff; }
+
+    /* Recent Transactions List */
+    .txn-list { display: flex; flex-direction: column; gap: 1rem; }
+    .txn-item { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem; background: transparent; border: 1px solid var(--dash-border); border-radius: 8px; transition: background 0.2s; }
+    .txn-item:hover { background: rgba(255,255,255,0.02); }
+    .txn-info { display: flex; align-items: center; gap: 1rem; }
+    .txn-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .icon-warning { background: var(--dash-accent); box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
+    .icon-success { background: var(--dash-success); box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+    .icon-danger { background: var(--dash-danger); box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+
+    /* --- SIDEBAR STYLES --- */
+    .sidebar-column { display: flex; flex-direction: column; gap: 1.5rem; align-self: start; }
+    .sidebar-header { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--dash-muted); margin-bottom: 1rem; font-weight: 600; }
+
+    .quick-action-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .quick-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0.9rem 1rem; border-radius: 6px; border: 1px solid var(--dash-border); background: var(--dash-bg); color: var(--dash-text); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+    .quick-btn-content { display: flex; align-items: center; gap: 10px; }
+    .quick-btn:hover { background: rgba(255,255,255,0.04); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .qc-arrow { opacity: 0.5; transition: opacity 0.2s; }
+    .quick-btn:hover .qc-arrow { opacity: 1; }
+    
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  
+  <header class="admin-navbar">
+    <a href="admin-dashboard.html" class="admin-logo">
+      <div class="brand">Safe<span>Transfer</span></div>
+      <div class="admin-tag">Admin</div>
+    </a>
+    
+    <div class="admin-nav-links">
+      <div class="top-nav-item active" id="tab-home" onclick="switchAdminTab('home')">Home</div>
+      <div class="top-nav-item" id="tab-ledger" onclick="switchAdminTab('ledger')">Master Ledger</div>
+      <div class="top-nav-item" id="tab-kyc" onclick="switchAdminTab('kyc')">KYC</div>
+      <div class="top-nav-item" id="tab-disputes" onclick="switchAdminTab('disputes')">Disputes & Approvals</div>
+      <div class="top-nav-item" id="tab-users" onclick="switchAdminTab('users')">Manage Users</div>
+    </div>
+
+    <div class="admin-nav-actions">
+      <span class="badge-admin">System Admin</span>
+      <a href="#" onclick="adminLogout()" class="admin-logout">Sign Out</a>
+    </div>
+  </header>
+
+  <div class="admin-container">
+    <h1 class="dash-title">Command Center</h1>
+
+    <div class="kpi-grid">
+      <div class="dash-card kpi-card">
+        <div class="kpi-header">Total Volume</div>
+        <p class="kpi-value" id="kpi-volume" style="color: var(--dash-success);">PHP 0.00</p>
+        <p class="kpi-subtext">Processed safely</p>
+      </div>
+      <div class="dash-card kpi-card">
+        <div class="kpi-header">Platform Revenue</div>
+        <p class="kpi-value" id="kpi-revenue" style="color: var(--dash-purple);">PHP 0.00</p>
+        <p class="kpi-subtext">Escrow & Subscription Fees</p> 
+      </div>
+      <div class="dash-card kpi-card">
+        <div class="kpi-header">Pending KYC</div>
+        <p class="kpi-value" id="kpi-pending" style="color: var(--dash-accent);">0</p>
+        <p class="kpi-subtext">Awaiting identity review</p>
+      </div>
+      <div class="dash-card kpi-card">
+        <div class="kpi-header">Requires Action</div>
+        <p class="kpi-value" id="kpi-flagged" style="color: var(--dash-danger);">0</p>
+        <p class="kpi-subtext">Disputes & Approvals</p>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      
+      <div class="dash-card">
+        
+        <div id="view-home">
+          <h2 class="card-title">Recent Transactions</h2>
+          <p class="card-desc">Live feed of the latest network activity.</p>
+          <div id="recent-txns-list" class="txn-list"></div>
+        </div>
+
+        <div id="view-ledger" class="hidden">
+          <h2 class="card-title">Global Ledger</h2>
+          <p class="card-desc">Complete monitoring of all platform transactions.</p>
+          <div class="admin-table-container">
+            <table class="admin-table">
+              <thead><tr><th>ID</th><th>Date</th><th>Type</th><th>Amount</th><th>Platform Fee</th><th>Status</th></tr></thead>
+              <tbody id="admin-ledger-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="view-kyc" class="hidden">
+          <h2 class="card-title">Pending Identity Reviews</h2>
+          <p class="card-desc">Verify user-uploaded documents against compliance regulations.</p>
+          <div class="admin-table-container">
+            <table class="admin-table">
+              <thead><tr><th>User Details</th><th>Document Type</th><th>Verification</th><th>Actions</th></tr></thead>
+              <tbody id="admin-kyc-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="view-disputes" class="hidden">
+          <h2 class="card-title" style="color: var(--dash-danger);">Escrow Arbitration & Approvals</h2>
+          <p class="card-desc">Approve pending escrow locks or review evidence to resolve disputes.</p>
+          <div class="admin-table-container">
+            <table class="admin-table">
+              <thead><tr><th>Txn ID & Status</th><th>Counterparty</th><th>Amount Locked</th><th>Evidence</th><th>Resolution Action</th></tr></thead>
+              <tbody id="admin-disputes-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="view-users" class="hidden">
+          <h2 class="card-title" style="color: var(--dash-purple) !important;">Manage Users</h2>
+          <p class="card-desc">View and manage all registered accounts on the platform.</p>
+          <div class="admin-table-container">
+            <table class="admin-table">
+              <thead><tr><th>Account ID</th><th>Name & Email</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="admin-users-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="sidebar-column">
+        
+        <div class="dash-card" style="padding: 1.25rem;">
+          <div class="sidebar-header">Quick Controls</div>
+          <div class="quick-action-list">
+            <button class="quick-btn" onclick="switchAdminTab('kyc')">
+              <div class="quick-btn-content">Review Pending KYC</div>
+              <span class="qc-arrow">›</span>
+            </button>
+            <button class="quick-btn" onclick="switchAdminTab('disputes')">
+              <div class="quick-btn-content">Arbitrate & Approve</div>
+              <span class="qc-arrow">›</span>
+            </button>
+            <button class="quick-btn" onclick="switchAdminTab('ledger')">
+              <div class="quick-btn-content">Search Ledger</div>
+              <span class="qc-arrow">›</span>
+            </button>
+            <button class="quick-btn" onclick="switchAdminTab('users')">
+              <div class="quick-btn-content">Manage Users</div>
+              <span class="qc-arrow">›</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <div id="user-profile-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; padding: 20px;">
+    <div class="dash-card" style="width: 100%; max-width: 450px; margin: 0; box-shadow: 0 10px 40px rgba(0,0,0,0.5); position: relative;">
+      
+      <button onclick="document.getElementById('user-profile-modal').style.display='none'" style="position: absolute; top: 15px; right: 20px; background: transparent; border: none; color: var(--dash-muted); font-size: 1.8rem; cursor: pointer; transition: 0.2s;">&times;</button>
+      
+      <h2 style="color: var(--dash-purple); margin: 0 0 20px 0; font-size: 1.4rem; display: flex; align-items: center; gap: 10px;">
+        User Account Profile
+      </h2>
+      
+      <div style="display: grid; gap: 15px; border-top: 1px solid var(--dash-border); padding-top: 20px;">
+        <div>
+            <span style="color: var(--dash-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 600;">Account ID</span>
+            <div id="modal-user-id" style="font-weight: 600; font-size: 1.1rem; color: var(--dash-text);"></div>
+        </div>
+        <div>
+            <span style="color: var(--dash-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 600;">Full Name</span>
+            <div id="modal-user-name" style="font-weight: 600; font-size: 1.1rem; color: var(--dash-text);"></div>
+        </div>
+        <div>
+            <span style="color: var(--dash-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 600;">Email Address</span>
+            <div id="modal-user-email" style="font-weight: 600; font-size: 1.1rem; color: var(--dash-text);"></div>
+        </div>
+        <div>
+            <span style="color: var(--dash-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 600;">Security Status</span>
+            <div id="modal-user-status" style="font-weight: 700; font-size: 1.1rem;"></div>
+        </div>
+        
+        <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); padding: 12px; border-radius: 6px; margin-top: 10px;">
+          <span style="color: var(--dash-success); font-weight: 600; font-size: 0.85rem;">Clean Record: No flagged transactions detected.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-alert-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10005; justify-content: center; align-items: center; padding: 20px;">
+    <div class="dash-card" style="width: 100%; max-width: 400px; margin: 0; text-align: center; border: 1px solid var(--dash-border);">
+      <h3 id="admin-alert-title" style="margin: 0 0 10px 0; color: var(--dash-accent); font-size: 1.2rem;">Notification</h3>
+      <p id="admin-alert-text" style="color: var(--dash-muted); margin-bottom: 20px; font-size: 0.95rem; white-space: pre-line; line-height: 1.5;"></p>
+      <button onclick="document.getElementById('admin-alert-modal').style.display='none'" class="btn-resolve" style="width: 100%; padding: 12px;">Acknowledge</button>
+    </div>
+  </div>
+
+  <div id="admin-image-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 10010; justify-content: center; align-items: center; padding: 20px; flex-direction: column;">
+    <button onclick="document.getElementById('admin-image-modal').style.display='none'" style="position: absolute; top: 20px; right: 30px; background: var(--dash-danger); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; display: flex; justify-content: center; align-items: center;">&times;</button>
+    <div style="background: var(--dash-card); padding: 15px 25px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--dash-border);">
+        <h3 id="admin-image-title" style="margin: 0; color: var(--dash-text); font-size: 1.1rem; letter-spacing: 0.5px;">Document Viewer</h3>
+    </div>
+    <img id="admin-image-content" src="" alt="Document Viewer" style="max-width: 90%; max-height: 75vh; border: 1px solid var(--dash-border); border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); object-fit: contain;">
+  </div>
+
+  <script src="admin-app.js"></script>
+</body>
+</html>

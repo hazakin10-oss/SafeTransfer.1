@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SafeTransfer | Secure Transfer</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root { --bg-color: #f3f4f6; --card-bg: #ffffff; --text-main: #111827; --text-muted: #6b7280; --border-color: #e5e7eb; --accent: #10b981; }
+    body { background-color: var(--bg-color); color: var(--text-main); font-family: 'Inter', sans-serif; margin: 0; padding: 2rem 5%; }
+    
+    .form-card { background: var(--card-bg); padding: 3rem; border-radius: 12px; max-width: 600px; margin: 0 auto; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
+    .ui-input, .ui-select { width: 100%; padding: 14px; margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
+    .ui-label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; display: block; text-transform: uppercase; }
+    
+    .fee-box { background: #f8fafc; border: 1px dashed var(--border-color); padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem; }
+    .fee-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+    
+    .btn-primary { width: 100%; background: var(--accent); color: white; border: none; padding: 16px; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    body.dark-mode { --bg-color: #111827; --card-bg: #1f2937; --text-main: #f9fafb; --text-muted: #9ca3af; --border-color: #374151; }
+    body.dark-mode .fee-box { background: #111827; border-color: #374151;}
+    body.dark-mode .ui-input, body.dark-mode .ui-select { background: transparent; color: white; border-color: #374151;}
+  </style>
+</head>
+<body class="dark-mode">
+
+  <div class="form-card">
+    <h2 style="margin-top:0; color: var(--accent);">Initiate Protected Transfer</h2>
+    <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 0.9rem;">Funds will be locked in escrow and shielded from scams until delivery conditions are met.</p>
+    
+    <form onsubmit="handleTransfer(event)">
+      <label class="ui-label">Receiver Username or ID</label>
+      <input type="text" id="transfer-receiver" class="ui-input" placeholder="e.g. ShopPH_Official" required>
+      
+      <label class="ui-label">Item / Service Description</label>
+      <input type="text" id="transfer-desc" class="ui-input" placeholder="e.g. Sony Headphones" required>
+      
+      <label class="ui-label">Agreed Delivery Period (STS Milestone)</label>
+      <select id="transfer-delivery" class="ui-select" required>
+        <option value="1-3 Days">1 to 3 Days (Express)</option>
+        <option value="3-7 Days">3 to 7 Days (Standard)</option>
+        <option value="14 Days">Up to 14 Days (Services/Pre-order)</option>
+      </select>
+
+      <label class="ui-label">Transfer Amount (PHP)</label>
+      <input type="number" id="transfer-amount" class="ui-input" placeholder="0.00" oninput="updateFee()" required>
+
+      <div class="fee-box">
+        <div class="fee-row"><span style="color: var(--text-muted);">Transfer Amount:</span> <span id="display-amt" style="font-weight: 600;">PHP 0.00</span></div>
+        <div class="fee-row"><span id="fee-label-text" style="color: var(--text-muted);">Platform Protection Fee:</span> <span id="display-fee" style="font-weight: 600;">PHP 0.00</span></div>
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 10px 0;">
+        <div class="fee-row"><span style="color: var(--text-main); font-weight: 700;">Total Deduction:</span> <span id="display-total" style="color: #ef4444; font-weight: 700;">PHP 0.00</span></div>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: start; margin-bottom: 20px;">
+        <input type="checkbox" id="transfer-terms" style="margin-top: 4px;">
+        <label for="transfer-terms" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">I agree to the Disclosures and Dispute Resolution Procedures. I understand SafeTransfer will temporarily hold these funds.</label>
+      </div>
+
+      <button type="submit" class="btn-primary">Lock Funds Securely</button>
+      <a href="dashboard.html" style="display: block; text-align: center; margin-top: 15px; color: var(--text-muted); text-decoration: none; font-size: 0.9rem;">Cancel</a>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        updateFee();
+    });
+
+    function updateFee() {
+      const amt = parseFloat(document.getElementById('transfer-amount').value) || 0;
+      const userPlan = localStorage.getItem('userPlan') || 'Standard';
+      
+      const rate = userPlan === 'Pro' ? 0.01 : 0.015;
+      const fee = amt * rate;
+      
+      document.getElementById('fee-label-text').innerText = userPlan === 'Pro' ? 'Protection Fee (1.0% Pro Rate):' : 'Protection Fee (1.5% Standard):';
+      document.getElementById('display-amt').innerText = 'PHP ' + amt.toFixed(2);
+      document.getElementById('display-fee').innerText = 'PHP ' + fee.toFixed(2);
+      document.getElementById('display-total').innerText = 'PHP ' + (amt + fee).toFixed(2);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SafeTransfer | Support Hub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    
+    :root { --bg-color: #f3f4f6; --card-bg: #ffffff; --text-main: #111827; --text-muted: #6b7280; --border-color: #e5e7eb; --accent: #10b981; }
+    body { background-color: var(--bg-color); color: var(--text-main); font-family: 'Inter', sans-serif; margin: 0; padding: 0; transition: 0.2s; display: flex; flex-direction: column; min-height: 100vh; }
+    
+    /* Navbar */
+    .clean-nav { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 5%; max-width: 1200px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+    .clean-nav .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px; color: var(--text-main); text-decoration: none; }
+    .clean-nav .logo span { color: var(--accent); }
+    .nav-actions { display: flex; gap: 1.5rem; align-items: center; }
+    .nav-actions a { text-decoration: none; color: var(--text-muted); font-weight: 500; font-size: 0.95rem; transition: color 0.2s; }
+    .nav-actions a:hover { color: var(--text-main); }
+    
+    /* Grid & Sidebar */
+    .dashboard-grid { display: grid; grid-template-columns: 250px 1fr; gap: 2.5rem; max-width: 1200px; margin: 2rem auto 4rem auto; padding: 0 5%; flex: 1; width: 100%; box-sizing: border-box; }
+    @media (max-width: 900px) { .dashboard-grid { grid-template-columns: 1fr; } }
+    
+    .dash-sidebar { display: flex; flex-direction: column; gap: 20px; }
+    .sidebar-section { display: flex; flex-direction: column; gap: 5px; }
+    .sidebar-header { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding-left: 10px; margin-bottom: 5px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; padding: 10px 15px; color: var(--text-muted); text-decoration: none; border-radius: 8px; font-weight: 500; font-size: 0.95rem; transition: 0.2s; border: 1px solid transparent; cursor: pointer; }
+    .sidebar-link:hover { background: var(--card-bg); color: var(--text-main); border-color: var(--border-color); }
+    .sidebar-link.active { background: var(--text-main); color: white; border-color: var(--text-main); font-weight: 600; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+
+    /* Content Cards */
+    .support-card { background: var(--card-bg); padding: 2.5rem; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px rgba(0,0,0,0.02); margin-bottom: 2rem; }
+    .faq-item { border-bottom: 1px solid var(--border-color); padding: 15px 0; }
+    .faq-q { font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
+    .faq-a { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+    
+    .ui-input, .ui-textarea { width: 100%; padding: 14px; margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: 8px; box-sizing: border-box; font-size: 1rem; background: transparent; color: var(--text-main); }
+    .ui-label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; display: block; text-transform: uppercase; }
+    .btn-primary { width: 100%; background: var(--accent); color: white; border: none; padding: 14px 24px; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.2s;}
+    .btn-primary:hover { background: #059669; }
+
+    .clean-footer { text-align: center; padding: 2rem 5%; border-top: 1px solid var(--border-color); margin-top: auto; color: var(--text-muted); font-size: 0.85rem; display: flex; justify-content: center; gap: 15px; align-items: center; width: 100%; box-sizing: border-box; }
+    .clean-footer a { color: var(--text-muted); text-decoration: none; font-weight: 500; transition: color 0.2s; }
+    .clean-footer a:hover { color: var(--accent); }
+
+    /* Dark Mode */
+    body.dark-mode { --bg-color: #111827; --card-bg: #1f2937; --text-main: #f9fafb; --text-muted: #9ca3af; --border-color: #374151; }
+    body.dark-mode .sidebar-link:hover { background: var(--card-bg); color: #f9fafb; border-color: var(--border-color); }
+    body.dark-mode .sidebar-link.active { background: var(--accent); color: #111827; border-color: var(--accent); }
+  </style>
+</head>
+<body class="dark-mode">
+  
+  <header class="clean-nav">
+    <a href="dashboard.html" class="logo">Safe<span>Transfer</span></a>
+    <div class="nav-actions">
+      <button id="lang-toggle" style="background:none; border:1px solid var(--border-color); color: var(--text-main); border-radius: 4px; padding: 4px 8px; cursor:pointer; font-weight: 600; font-size: 0.8rem;">EN</button>
+      <div style="position: relative; cursor: pointer;" onclick="alert('Notification:\nAll systems operational.')">
+          🔔<span id="notif-dot" style="position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; background: #ef4444; border-radius: 50%; display: none;"></span>
+      </div>
+      <div style="width: 32px; height: 32px; background: var(--accent); color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 0.8rem;">JD</div>
+      <button id="dark-mode-toggle" style="background:none; border:none; cursor:pointer; font-size:1.1rem; padding:0; outline: none; margin-left: 10px;">🌙</button>
+      <a href="#" onclick="logout()">Exit</a>
+    </div>
+  </header>
+
+  <div class="dashboard-grid">
+    
+    <div class="dash-sidebar">
+      <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); padding: 15px; border-radius: 8px; text-align: center;">
+          <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 1px;">Current Plan</div>
+          <div style="color: var(--accent); font-weight: 800; font-size: 1.1rem;">Pro Freelancer</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Discounted 1.0% Escrow Fees</div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">Main Menu</div>
+        <a href="dashboard.html" class="sidebar-link" data-en="Dashboard" data-ph="Dashboard">⊞ Dashboard</a>
+        <a href="dashboard.html" class="sidebar-link" data-en="My Wallet" data-ph="Aking Wallet">💳 My Wallet</a>
+        <a href="dashboard.html" class="sidebar-link" data-en="Active Escrows" data-ph="Aktibong Escrow">🔒 Active Escrows</a>
+        <a href="dashboard.html" class="sidebar-link" data-en="Transaction History" data-ph="Kasaysayan">📋 Transaction History</a>
+      </div>
+
+      <div class="sidebar-section" style="margin-top: 10px;">
+        <div class="sidebar-header">Settings</div>
+        <a href="profile.html" class="sidebar-link" data-en="Profile & KYC" data-ph="Profile at KYC">👤 Profile & KYC</a>
+        <a href="settings.html" class="sidebar-link" data-en="Security & 2FA" data-ph="Seguridad at 2FA">🛡️ Security & 2FA</a>
+        <a href="support.html" class="sidebar-link active" data-en="Help & Support" data-ph="Tulong at Suporta">❓ Help & Support</a>
+      </div>
+    </div>
+
+    <div class="dash-content">
+      <div class="support-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 style="margin:0; color: var(--text-main); font-size: 1.5rem; letter-spacing: -0.5px;">Help & Support Hub</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+            <div>
+                <h3 style="margin-top:0; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">Frequently Asked Questions</h3>
+                <div class="faq-item">
+                    <div class="faq-q">How does the 1.5% Protection Fee work?</div>
+                    <div class="faq-a">This fee sustains our escrow infrastructure and pays for dedicated arbitration staff to protect you from scams.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q">What happens if the seller doesn't deliver?</div>
+                    <div class="faq-a">You can raise a dispute. We hold the funds securely. If the seller provides no proof of delivery, you get a full refund.</div>
+                </div>
+                <div class="faq-item" style="border-bottom:none;">
+                    <div class="faq-q">Why is my KYC taking so long?</div>
+                    <div class="faq-a">To comply with BSP regulations, our team manually verifies IDs. Please allow 24-48 hours.</div>
+                </div>
+            </div>
+
+            <div>
+                <h3 style="margin-top:0; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">Submit a Ticket</h3>
+                <form onsubmit="event.preventDefault(); alert('Ticket Submitted Successfully!\n\nOur Customer Support Staff will email you within 24 hours.'); window.location.href = 'dashboard.html';">
+                    <label class="ui-label">Issue Category</label>
+                    <select class="ui-input" required>
+                        <option>Account Access / 2FA</option>
+                        <option>KYC Verification</option>
+                        <option>Billing / Subscriptions</option>
+                        <option>Report a Scam Attempt</option>
+                    </select>
+                    
+                    <label class="ui-label">Details</label>
+                    <textarea class="ui-textarea" rows="4" placeholder="Describe how we can help..." required></textarea>
+                    
+                    <button type="submit" class="btn-primary">Send to Support Team</button>
+                </form>
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="clean-footer">
+    <span>&copy; 2026 SafeTransfer Philippines. All rights reserved.</span>
+    <span>|</span>
+    <a href="admin-login.html" target="_blank" rel="noopener noreferrer">Admin Portal</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

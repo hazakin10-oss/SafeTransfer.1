@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SafeTransfer | Withdraw</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    
+    :root { --bg-color: #f3f4f6; --card-bg: #ffffff; --text-main: #111827; --text-muted: #6b7280; --border-color: #e5e7eb; --accent: #10b981; }
+    body { background-color: var(--bg-color); color: var(--text-main); font-family: 'Inter', sans-serif; margin: 0; padding: 0; transition: 0.2s; display: flex; flex-direction: column; min-height: 100vh; }
+    
+    .clean-nav { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 5%; max-width: 1000px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+    .clean-nav .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px; color: var(--text-main); text-decoration: none; }
+    .clean-nav .logo span { color: var(--accent); }
+    .nav-actions { display: flex; gap: 1.5rem; align-items: center; }
+    .nav-actions a { text-decoration: none; color: var(--text-muted); font-weight: 500; font-size: 0.95rem; transition: color 0.2s; }
+    .nav-actions a:hover { color: var(--text-main); }
+    
+    /* Widened Container */
+    .form-container { max-width: 800px; margin: 2rem auto 4rem auto; padding: 0 5%; flex: 1; width: 100%; box-sizing: border-box; }
+    .classic-card { background: var(--card-bg); padding: 3rem; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+    .card-desc { font-size: 1.05rem; color: var(--text-muted); margin: 0 0 2rem 0; border-bottom: 1px solid var(--border-color); padding-bottom: 1.5rem; }
+    
+    .ui-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 0.5px;}
+    .ui-input { width: 100%; padding: 16px 15px; margin-bottom: 25px; background: transparent; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px; font-size: 1.05rem; transition: 0.2s; box-sizing: border-box; }
+    .ui-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
+    
+    .btn-modern-primary { width: 100%; background: var(--text-main); color: white; border: 1px solid var(--text-main); padding: 16px; border-radius: 8px; font-weight: 600; font-size: 1.05rem; cursor: pointer; transition: 0.2s; margin-bottom: 10px; display: block; text-align: center; box-sizing: border-box; text-decoration: none;}
+    .btn-modern-primary:hover { background: #374151; border-color: #374151; }
+
+    .btn-modern { width: 100%; background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-color); padding: 14px; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: 0.2s; text-align: center; display: block; text-decoration: none; box-sizing: border-box;}
+    .btn-modern:hover { border-color: var(--text-muted); background: var(--card-bg); }
+
+    .clean-footer { text-align: center; padding: 2rem 5%; border-top: 1px solid var(--border-color); margin-top: auto; color: var(--text-muted); font-size: 0.85rem; display: flex; justify-content: center; gap: 15px; align-items: center; width: 100%; box-sizing: border-box; }
+    .clean-footer a { color: var(--text-muted); text-decoration: none; font-weight: 500; transition: color 0.2s; }
+    .clean-footer a:hover { color: var(--accent); }
+
+    body.dark-mode { --bg-color: #111827; --card-bg: #1f2937; --text-main: #f9fafb; --text-muted: #9ca3af; --border-color: #374151; }
+    body.dark-mode .btn-modern-primary { background: var(--accent); border-color: var(--accent); color: #111827; }
+    body.dark-mode .btn-modern-primary:hover { background: #059669; border-color: #059669; }
+    body.dark-mode .ui-input:focus { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+    body.dark-mode .btn-modern { background: transparent; color: #f9fafb; border-color: #4b5563; }
+    body.dark-mode .btn-modern:hover { background: #374151; border-color: #9ca3af; }
+  </style>
+</head>
+<body>
+  
+  <header class="clean-nav">
+    <a href="dashboard.html" class="logo">Safe<span>Transfer</span></a>
+    <div class="nav-actions">
+      <button id="dark-mode-toggle" style="background:none; border:none; cursor:pointer; font-size:1.1rem; padding:0; outline: none;">🌙</button>
+      <a href="#" onclick="logout()">Sign Out</a>
+    </div>
+  </header>
+
+  <div class="form-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+      <h1 style="margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -1px; color: var(--text-main);">Withdraw Funds</h1>
+      <a href="dashboard.html" style="color: var(--text-muted); text-decoration: none; font-weight: 600;">&larr; Back to Dashboard</a>
+    </div>
+
+    <div class="classic-card">
+      <p class="card-desc">Transfer your available balance to an external account.</p>
+      
+      <form onsubmit="handleWithdraw(event)">
+        <label class="ui-label">Destination Account</label>
+        <select id="withdraw-dest" class="ui-input" required>
+          <option>Linked Bank Account (Ends in 1234)</option>
+          <option>GCash Wallet (0912***6789)</option>
+        </select>
+        
+        <label class="ui-label">Withdraw Amount (PHP)</label>
+        <input type="number" id="withdraw-amount" class="ui-input" placeholder="0.00" min="100" required>
+        
+        <button type="submit" class="btn-modern-primary">Process Withdrawal</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="otp-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; padding: 20px;">
+    <div class="classic-card" style="width: 100%; max-width: 450px; text-align: center; margin: 0; box-shadow: 0 10px 40px rgba(0,0,0,0.5);">
+      <h2 style="color: var(--text-main); margin: 0 0 10px 0; font-size: 1.5rem;">🔒 Security Check</h2>
+      <p class="card-desc" style="margin-bottom: 1.5rem; border-bottom: none; padding-bottom: 0;">Please enter the 6-digit OTP sent to your registered mobile number.</p>
+      
+      <input type="text" id="otp-input" class="ui-input" placeholder="0 0 0 0 0 0" maxlength="6" style="text-align: center; font-size: 1.8rem; letter-spacing: 12px; font-weight: bold; margin-bottom: 1.5rem;">
+      
+      <button onclick="confirmWithdrawal()" class="btn-modern-primary">Verify & Withdraw</button>
+      <button onclick="closeOTPModal()" class="btn-modern" style="border: none;">Cancel</button>
+    </div>
+  </div>
+
+  <footer class="clean-footer">
+    <span>&copy; 2026 SafeTransfer Philippines. All rights reserved.</span>
+    <span>|</span>
+    <a href="admin-login.html" target="_blank" rel="noopener noreferrer">Admin Portal</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
